@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tea Shop Menu</title>
+
+  <!-- 🔥 MUST BE FIRST: prevent scroll flash -->
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden !important;
+      overscroll-behavior: none;
+      touch-action: pan-x pan-y;
+      box-sizing: border-box;
+    }
+    *, *::before, *::after {
+      box-sizing: inherit;
+      font-family: 'Poppins', sans-serif;
+    }
+  </style>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Animations */
+    .menu-card {
+      animation: fadeInUp 0.35s ease-out forwards;
+      opacity: 0;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .category-pill {
+      transition: all 0.25s ease;
+    }
+    .category-pill.active {
+      transform: scale(1.05);
+    }
+
+    .price-tag {
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* Hide scrollbars everywhere */
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .scrollbar-hide { scrollbar-width: none; -ms-overflow-style: none; }
+  </style>
+</head>
+
+<body>
+
+<div id="app-wrapper" class="h-screen w-full flex flex-col overflow-hidden bg-white">
+
+  <!-- HEADER (FIXED) -->
+  <header class="flex-shrink-0 px-4 pt-6 pb-4"
+    style="background: linear-gradient(135deg,#ff6f00,#ff8f00);
+           box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+
+    <div class="text-center mb-4">
+      <h1 class="text-2xl font-bold text-white">Highway Tea Mahal</h1>
+      <p class="text-sm text-white/90">Freshly Brewed Happiness</p>
+    </div>
+
+    <!-- CATEGORY TABS -->
+    <div class="flex gap-3 overflow-x-auto scrollbar-hide">
+      <button onclick="filterCategory('all')" data-category="all"
+        class="category-pill active px-6 py-3 rounded-full font-semibold bg-white text-orange-500">
+        🍽️ All
+      </button>
+      <button onclick="filterCategory('chai')" data-category="chai"
+        class="category-pill px-6 py-3 rounded-full font-semibold bg-white/20 text-white">
+        ☕ Chai
+      </button>
+      <button onclick="filterCategory('coffee')" data-category="coffee"
+        class="category-pill px-6 py-3 rounded-full font-semibold bg-white/20 text-white">
+        ☕ Coffee
+      </button>
+      <button onclick="filterCategory('special')" data-category="special"
+        class="category-pill px-6 py-3 rounded-full font-semibold bg-white/20 text-white">
+        ⭐ Special
+      </button>
+      <button onclick="filterCategory('healthy')" data-category="healthy"
+        class="category-pill px-6 py-3 rounded-full font-semibold bg-white/20 text-white">
+        🌿 Healthy
+      </button>
+    </div>
+  </header>
+
+  <!-- SCROLLABLE CONTENT ONLY -->
+  <main class="flex-1 overflow-y-auto scrollbar-hide px-4 py-4">
+
+    <div id="menu-grid" class="grid grid-cols-2 gap-3"></div>
+
+    <footer class="text-center py-4">
+      <p class="text-xs text-gray-400">Prices in ₹ • Fresh & Hot Always</p>
+    </footer>
+  </main>
+</div>
+
+<script>
+const menuItems = [
+  {name:"Half Chai",price:10,emoji:"🍵",category:"chai"},
+  {name:"Irani Chai",price:15,emoji:"☕",category:"chai"},
+  {name:"Maki Chai",price:20,emoji:"🫖",category:"chai"},
+  {name:"Bades Tea",price:20,emoji:"🍵",category:"chai"},
+  {name:"Souti Tea",price:20,emoji:"🫖",category:"chai"},
+  {name:"Pepper Tea",price:25,emoji:"🌶️",category:"chai"},
+  {name:"Jeeva Tea",price:25,emoji:"🍵",category:"chai"},
+  {name:"Masala Tea",price:21,emoji:"🫖",category:"chai"},
+
+  {name:"Black Coffee",price:20,emoji:"☕",category:"coffee"},
+  {name:"Jeeva Coffee",price:21,emoji:"☕",category:"coffee"},
+  {name:"Ginger Coffee",price:25,emoji:"☕",category:"coffee"},
+  {name:"Bellam Coffee",price:25,emoji:"🍯",category:"coffee"},
+
+  {name:"S.P",price:25,emoji:"✨",category:"special"},
+  {name:"Sap Bellam",price:25,emoji:"🍯",category:"special"},
+  {name:"Ginger S.P",price:25,emoji:"🫚",category:"special"},
+  {name:"Ginger Sip (Bellam)",price:25,emoji:"🍯",category:"special"},
+  {name:"Ginger Milk",price:25,emoji:"🥛",category:"special"},
+  {name:"Pepper Milk",price:20,emoji:"🌶️",category:"special"},
+  {name:"Pepper Milk (Bellam)",price:25,emoji:"🍯",category:"special"},
+  {name:"Pista Badam",price:20,emoji:"🥜",category:"special"},
+  {name:"Rose Milk",price:25,emoji:"🌹",category:"special"},
+  {name:"Chocolate Milk",price:25,emoji:"🍫",category:"special"},
+  {name:"A.B.C",price:30,emoji:"🥤",category:"special"},
+  {name:"Hooda Sop",price:25,emoji:"🍹",category:"special"},
+  {name:"Jeera Milk",price:20,emoji:"🥛",category:"special"},
+  {name:"Boost",price:21,emoji:"⚡",category:"special"},
+  {name:"Horlicks",price:21,emoji:"🥛",category:"special"},
+
+  {name:"Black Tea",price:20,emoji:"🖤",category:"healthy"},
+  {name:"Green Tea",price:20,emoji:"🍃",category:"healthy"},
+  {name:"Lemon Tea",price:20,emoji:"🍋",category:"healthy"},
+  {name:"Ginger Lemon",price:25,emoji:"🫚",category:"healthy"},
+  {name:"Jeeva Lemon",price:25,emoji:"🍋",category:"healthy"},
+  {name:"Ginger + Jeeva Lemon",price:25,emoji:"🌟",category:"healthy"},
+  {name:"Ragi Malt",price:20,emoji:"🌾",category:"healthy"}
+];
+
+function renderMenu(category="all") {
+  const grid = document.getElementById("menu-grid");
+  const items = category==="all" ? menuItems : menuItems.filter(i=>i.category===category);
+
+  grid.innerHTML = items.map((item,i)=>`
+    <div class="menu-card bg-white p-4 rounded-2xl border shadow-sm"
+         style="animation-delay:${i*0.05}s">
+      <div class="text-3xl mb-2">${item.emoji}</div>
+      <h3 class="text-sm font-semibold mb-2">${item.name}</h3>
+      <span class="price-tag inline-block px-3 py-1 rounded-full text-sm font-bold
+                   text-white bg-gradient-to-r from-orange-500 to-orange-400">
+        ₹${item.price}
+      </span>
+    </div>
+  `).join("");
+}
+
+function filterCategory(cat){
+  document.querySelectorAll(".category-pill").forEach(p=>{
+    if(p.dataset.category===cat){
+      p.classList.add("active");
+      p.classList.replace("bg-white/20","bg-white");
+      p.classList.replace("text-white","text-orange-500");
+    } else {
+      p.classList.remove("active");
+      p.classList.replace("bg-white","bg-white/20");
+      p.classList.replace("text-orange-500","text-white");
+    }
+  });
+  renderMenu(cat);
+}
+
+renderMenu();
+</script>
+
+</body>
+</html>
